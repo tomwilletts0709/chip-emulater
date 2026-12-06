@@ -21,16 +21,13 @@ const FONTSET: [u8; FONTSET_SIZE] = [
     0xF0, 0x80, 0xF0, 0x80, 0x80  // F
 ]
 
-
-
 pub const SCREEN_WIDTH: usize = 64;
 pub const SCREEN_HEIGHT: usize = 32;
-
 
 const RAM_SIZE: usize = 4096;
 const NUM_REGS: usize = 16;
 const STACK_SIZE: usize = 16;
-const NUM_KEYS: usize = 16; 
+const NUM_KEYS: usize = 16;
 
 const START_ADDR: u16 = 0x200;
 
@@ -55,11 +52,11 @@ impl Emu {
             screen: [false, SCREEN_WIDTH * SCREEN_HEIGHT],
             v_reg: [0; NUM_REGS],
             i_reg: 0,
-            sp: 0, 
+            sp: 0,
             stack: [0, STACK_SIZE],
             keys: [false, NUM_KEYS],
             dt: 0,
-            st: 0, 
+            st: 0,
         };
 
         new_emu.ram[..FONTSET_SIZE].copy_from_slice(&FONTSET);
@@ -96,11 +93,10 @@ impl Emu {
             let op = self.fetch();
             self.execute(op);
     }
-    
-    
+
     pub fn get_display(&mut self) -> &bool {
             &self.screen
-    }  
+    }
 
     pub fn tick_timer(&mut self) {
         if self.dt > 0 {
@@ -118,7 +114,7 @@ impl Emu {
         let higher_byte = self.ram[self.pc as usize] as u16;
         let lower_byte = self.ram[(self.pc + 1) as usize] as u16;
     }
-    
+
     fn execute(&mut self, op: u16) {
         let digit1 = (op & 0xF000) >> 12;
         let digit2 = (op & 0x0F00) >> 8;
@@ -140,7 +136,7 @@ impl Emu {
         self.pc = nnn;
     }
         (2, _, _, _) => {
-        let nnn = op & 0xFFF; 
+        let nnn = op & 0xFFF;
         self.push(self.pc);
         self.pc = nnn;
     }
@@ -151,13 +147,5 @@ impl Emu {
             self.pc += 2;
         }
     }
-            
+
 }
-
-
-
-
-
-
-
-

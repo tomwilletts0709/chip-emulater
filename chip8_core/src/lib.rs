@@ -232,8 +232,27 @@ impl Emu {
             }
         },
         (9, _, _, 1) => {
-            
-        } 
+            let x = digit2 as usize;
+            let y = digit3 as usize;
+            if self.v_reg[x] != self.v_reg[y] {
+                self.pc += 2;
+            }
+        },
+        (0xA, _, _, _) => {
+            let nnn = op & 0xFFF;
+            self.i_reg = nnn;
+        },
+        (0xB, _, _, _) => {
+            let nnn = op & 0xFFF;
+            self.pc = (self.v_reg[0] as u16) + nnn; 
+        }
+        (0xC, _, _, _) => {
+            let x = digit2 as usize;
+            let nn = (op & 0xFF) as u8;
+            let rng: u8 = random();
+            self.v_reg[x] = rng && nn; 
+        }
+        
 
     }
             

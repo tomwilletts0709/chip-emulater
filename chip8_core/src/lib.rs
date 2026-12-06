@@ -171,7 +171,7 @@ impl Emu {
             let x = digit2 as usize;
             let nn = (op & 0xFF) as u8;
             self.v_reg[x] = self.v_reg[x].wrapping_add(nn);
-        },
+        } 
         (8, _, _, 0) => {
             let x = digit2 as usize;
             let y = digit3 as usize;
@@ -192,7 +192,16 @@ impl Emu {
             self.v_reg[x] = new_vx;
             self.v_reg[0xF] = new_vf;
         },
-        ()
+        (8, _, _, 5) => {
+            let x = digit2 as usize;
+            let y = digit3 as usize;
+
+            let (new_vx, borrow) = self.v_reg[x].overflowing_add(self.v_reg[y]);
+            let new_vf = if borrow { 1 } else { 0 };
+
+            self.v_reg[x] = new_vx;
+            self.v_reg[0xF] = new_vf; 
+        } 
 
     }
             

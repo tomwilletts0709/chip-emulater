@@ -5,4 +5,5 @@ edition = "2024"
 
 [dependencies]
 chip8_core = { path = "../chip8_core" }
-sdl2 = "ˆ0.34.3
+sdl2 = "ˆ0.34.3"
+random = "0.7.3" 

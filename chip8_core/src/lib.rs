@@ -1,5 +1,7 @@
 const FONTSET_SIZE: usize = 80;
 
+use::rand::random;
+
 const FONTSET: [u8; FONTSET_SIZE] = [
     0xF0, 0x90, 0x90, 0x90, 0xF0, // 0
     0x20, 0x60, 0x20, 0x20, 0x70, // 1
@@ -95,18 +97,6 @@ impl Emu {
             self.execute(op);
     }
     
-    fn execute(&mut self, op: u16) {
-        let digit1 = (op & 0xF000) >> 12;
-        let digit2 = (op & 0x0F00) >> 8; 
-        let digit3 = (op & 0x00F0) >> 4; 
-        let digit4 = (op & 0x000F);
-
-        match(digit1, digit2, digit3, digit4) {
-        (_, _, _, _) => unimplemented
-    }
-}
-    
-    
     
     pub fn get_display(&mut self) -> &bool {
             &self.screen
@@ -138,6 +128,30 @@ impl Emu {
         match(digit1, digit2, digit3, digit4) {
         (_, _, _, _) => unimplemented! {"Unimplemented opcode: {}", op}
     }
+        (0, 0, 0xE, 0) => {
+        self.screen = [false; SCREEN_WIDTH * SCREEN_HEIGHT]
+    },
+        (0, 0, 0xE, 0xE) => {
+        let ret.addr = self.pop();
+        self.pc = ret.addr;
+    }
+        (1, _, _, _) => {
+        let nnn = op & 0xFFF;
+        self.pc = nnn;
+    }
+        (2, _, _, _) => {
+        let nnn = op & 0xFFF; 
+        self.push(self.pc);
+        self.pc = nnn;
+    }
+        (3, _, _, _) => {
+        let x = digit2 as usize;
+        let nn = (op & 0xFF) as u8;
+        if self.v_reg[x] == nn {
+            self.pc += 2;
+        }
+    }
+            
 }
 
 

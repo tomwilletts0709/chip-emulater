@@ -1,6 +1,6 @@
 const FONTSET_SIZE: usize = 80;
 
-use::rand::random;
+use rand::random;
 
 const FONTSET: [u8; FONTSET_SIZE] = [
     0xF0, 0x90, 0x90, 0x90, 0xF0, // 0
@@ -21,20 +21,23 @@ const FONTSET: [u8; FONTSET_SIZE] = [
     0xF0, 0x80, 0xF0, 0x80, 0x80  // F
 ]
 
+
+
 pub const SCREEN_WIDTH: usize = 64;
 pub const SCREEN_HEIGHT: usize = 32;
+
 
 const RAM_SIZE: usize = 4096;
 const NUM_REGS: usize = 16;
 const STACK_SIZE: usize = 16;
-const NUM_KEYS: usize = 16;
+const NUM_KEYS: usize = 16; 
 
 const START_ADDR: u16 = 0x200;
 
 pub struct Emu {
     pc: u16,
     ram: [u8; RAM_SIZE],
-    screen: [bool; SCREEN_WIDTH, SCREEN_HEIGHT],
+    screen: [bool; SCREEN_WIDTH * SCREEN_HEIGHT],
     v_reg: [u8; NUM_REGS],
     i_reg: u16,
     sp: u16,
@@ -52,11 +55,11 @@ impl Emu {
             screen: [false, SCREEN_WIDTH * SCREEN_HEIGHT],
             v_reg: [0; NUM_REGS],
             i_reg: 0,
-            sp: 0,
+            sp: 0, 
             stack: [0, STACK_SIZE],
             keys: [false, NUM_KEYS],
             dt: 0,
-            st: 0,
+            st: 0, 
         };
 
         new_emu.ram[..FONTSET_SIZE].copy_from_slice(&FONTSET);
@@ -93,10 +96,11 @@ impl Emu {
             let op = self.fetch();
             self.execute(op);
     }
-
+    
+    
     pub fn get_display(&mut self) -> &bool {
             &self.screen
-    }
+    }  
 
     pub fn tick_timer(&mut self) {
         if self.dt > 0 {
@@ -104,7 +108,7 @@ impl Emu {
     }
         if self.st > 0 {
         if self.st == 1 {
-            /FILL
+            //FILL
         }
         self.st -= 1'
     }
@@ -114,7 +118,7 @@ impl Emu {
         let higher_byte = self.ram[self.pc as usize] as u16;
         let lower_byte = self.ram[(self.pc + 1) as usize] as u16;
     }
-
+    
     fn execute(&mut self, op: u16) {
         let digit1 = (op & 0xF000) >> 12;
         let digit2 = (op & 0x0F00) >> 8;
@@ -136,7 +140,7 @@ impl Emu {
         self.pc = nnn;
     }
         (2, _, _, _) => {
-        let nnn = op & 0xFFF;
+        let nnn = op & 0xFFF; 
         self.push(self.pc);
         self.pc = nnn;
     }
@@ -145,7 +149,34 @@ impl Emu {
         let nn = (op & 0xFF) as u8;
         if self.v_reg[x] == nn {
             self.pc += 2;
-        }
     }
+        (4, _, _, _) => {
+        let x = digit2 as usize; 
+        let nn = (op & 0xFF) as u8;
+        if self.v_reg[x] != nn {
+            self.pc += 2;
+        }
+        (5, _, _, 0) => {
+        let x = digit2 as usize;
+        let y = digit3 as usize;
+            if self.v_reg[x] == self.v_reg[y] {
+                self.pc += 2; 
+            }
+        (6, _, _, _) => {
+            let x = digit2 as usize;
+            let nn = (op & 0xFF) as u8;
+            self.v_reg[x] = n;
+        },
+         
+        
 
+    }
+            
 }
+
+
+
+
+
+
+
